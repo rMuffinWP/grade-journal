@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Журнал оценок онлайн</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400;500&family=Pacifico&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Roboto', Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    padding: 0;
+    box-sizing: border-box;
+    /* Анимированный градиент */
+    background: linear-gradient(-45deg, #a2c4fd, #f7cac9, #92e6e6, #cbb4d4);
+    background-size: 600% 600%;
+    animation: gradientBG 18s ease-in-out infinite;
+  }
+  @keyframes gradientBG {
+    0% {background-position: 0% 50%;}
+    25% {background-position: 50% 100%;}
+    50% {background-position: 100% 50%;}
+    75% {background-position: 50% 0%;}
+    100% {background-position: 0% 50%;}
+  }
+  h1 {
+    text-align: center;
+    font-family: 'Montserrat', 'Arial', sans-serif;
+    font-size: 2.7em;
+    color: #253047;
+    letter-spacing: 2px;
+    margin-top: 35px;
+    margin-bottom: 30px;
+    text-shadow: 0 2px 8px #e3e3e3b0;
+    animation: fadeInDown 1.2s;
+  }
+  @keyframes fadeInDown {
+    from {opacity: 0; transform: translateY(-40px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  .tabs-menu {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 8px;
+    animation: fadeIn 1.3s;
+  }
+  .tabs-menu button {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: linear-gradient(90deg, #5b8ee8, #ffa1c7 80%);
+    border: none;
+    border-radius: 20px;
+    padding: 10px 22px;
+    color: #fff;
+    font-size: 1.05em;
+    font-weight: 700;
+    letter-spacing: .5px;
+    box-shadow: 0 4px 16px #2222bb15;
+    cursor: pointer;
+    transition: background .2s, transform .2s, color .2s;
+    outline: none;
+    margin-bottom: 3px;
+  }
+  .tabs-menu button:hover, .tabs-menu button:focus {
+    background: linear-gradient(90deg, #208cff 20%, #ff6c99 90%);
+    color: #253047;
+    transform: scale(1.07);
+  }
+  .tab {
+    display: none;
+    max-width: 1020px;
+    margin: 0 auto;
+    animation: fadeInUp .85s;
+    background: rgba(255,255,255,0.92);
+    border-radius: 22px;
+    padding: 38px 36px 34px 36px;
+    margin-bottom: 45px;
+    box-shadow: 0 6px 24px 0 #3d3491ad;
+  }
+  .tab.active {
+    display: block;
+    animation: fadeInUp .8s;
+  }
+  @keyframes fadeInUp {
+    from {opacity: 0; transform: translateY(35px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  h2, h3 {
+    font-family: 'Montserrat', Arial, sans-serif;
+    color: #294080;
+    margin-top: 0.5em;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 15px;
+    box-shadow: 0 6px 24px #805ada16;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    border: 1px solid #ccd8fa;
+    padding: 8px 8px;
+    text-align: center;
+    background: #f7faff;
+    font-size: 1em;
+  }
+  th {
+    background: linear-gradient(90deg, #a2c4fd80 40%, #f7cac980 100%);
+    font-size: 1.07em;
+    font-family: 'Montserrat', Arial, sans-serif;
+    letter-spacing: .3px;
+  }
+  input[type=text], input[type=number] {
+    padding: 7px 8px;
+    width: 154px;
+    border-radius: 7px;
+    border: 1px solid #b8b8e0;
+    font-size: 1em;
+    font-family: 'Roboto', Arial, sans-serif;
+    background: #fafdff;
+    transition: box-shadow .15s;
+  }
+  input[type=text]:focus, input[type=number]:focus {
+    box-shadow: 0px 0px 14px #80bfff83;
+    outline: none;
+  }
+  #studentList tr.selected {
+    background-color: #ffe6f5 !important;
+    transition: background .2s;
+  }
+  .graph-bar {
+    height: 24px;
+    line-height: 24px;
+    background: linear-gradient(90deg, #5eccec, #a2c4fd 70%);
+    color: #364063;
+    border-radius: 14px;
+    text-align: right;
+    font-weight: bold;
+    margin-top: 4px;
+    margin-bottom: 7px;
+    transition: width 0.7s;
+    box-shadow: 0 1px 6px #12b1b160;
+    padding-right: 15px;
+  }
+  #photo {
+    max-width: 160px;
+    border-radius: 80px;
+    border: 3px solid #ffa1c7;
+    margin: 20px 0;
+    box-shadow: 0 0 22px #b3e2fbcc, 0 0 3px #fa86bc;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    animation: photoFade 1.6s;
+  }
+  @keyframes photoFade {
+    from {opacity: 0; transform: scale(0.92);}
+    to   {opacity: 1; transform: scale(1);}
+  }
+  .dev-info {
+    font-size: 1.17em;
+    text-align: center;
+    letter-spacing: .06em;
+    color: #4d3689;
+    font-family: 'Pacifico', cursive;
+    margin-bottom: 7px;
+  }
+  .contact-info {
+    text-align: center;
+    font-size: 1.08em;
+    margin-bottom: 7px;
+    color: #555191;
+  }
+  .about-section {
+    margin: 0 auto;
+    max-width: 390px;
+  }
+  .tabs-menu {
+    z-index: 9;
+  }
+  .fade {
+    animation: fadeIn 900ms;
+  }
+  @keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+  }
+  /* Для кнопки удаления и сохранения в форме */
+  form button[type="submit"], form button[type="button"] {
+    background: linear-gradient(90deg, #63beff 30%, #ff7ebd 100%);
+    color: #fff;
+    border-radius: 13px;
+    border: none;
+    font-weight: 600;
+    margin: 6px 5px;
+    font-size: 1em;
+    padding: 8px 23px;
+    cursor: pointer;
+    transition: background 0.19s, color 0.19s, transform 0.2s;
+    box-shadow: 0 2px 7px #6be0ee32;
+  }
+  form button[type="submit"]:hover, form button[type="button"]:hover {
+    background: linear-gradient(90deg, #2597f4 30%, #fd599b 100%);
+    color: #fff;
+    transform: scale(1.07);
+  }
+  /* Для документации/помощи */
+  #help p {
+    font-size: 1.07em;
+    line-height: 1.5;
+    margin-bottom: 13px;
+    color: #363877;
+  }
+</style>
+</head>
+<body>
+
+<h1>Журнал оценок онлайн</h1>
+
+<div class="tabs-menu">
+  <button onclick="showTab('load')">Загрузка оценок</button>
+  <button onclick="showTab('edit')">Редактирование журнала</button>
+  <button onclick="showTab('statistics')">Статистика (таблица)</button>
+  <button onclick="showTab('graph')">Статистика (графики)</button>
+  <button onclick="showTab('help')">Помощь</button>
+  <button onclick="showTab('about')">О программе</button>
+</div>
+
+<div id="load" class="tab">
+  <h2>Загрузка оценок из файла</h2>
+  <div style="margin-bottom: 12px;">
+    <input type="file" id="csvInput" accept=".csv" style="display:none" onchange="loadCSVFile()">
+    <input type="file" id="txtInput" accept=".txt" style="display:none" onchange="loadTXTFile()">
+    <input type="file" id="xlsxInput" accept=".xlsx" style="display:none" onchange="loadXLSXFile()">
+    <button onclick="document.getElementById('csvInput').click()">Загрузить CSV</button>
+    <button onclick="document.getElementById('txtInput').click()">Загрузить TXT</button>
+    <button onclick="document.getElementById('xlsxInput').click()">Загрузить XLSX</button>
+  </div>
+  <p>Поддерживаемые форматы: .csv, .txt, .xlsx</p>
+  <table id="loadedTable"></table>
+</div>
+
+<div id="edit" class="tab">
+  <h2>Создание и редактирование журнала</h2>
+  <table id="studentList">
+    <thead><tr><th>Класс</th><th>ФИО</th><th>Предмет</th><th>Оценка</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <h3>Добавить/Редактировать запись</h3>
+  <form id="editForm" onsubmit="return saveEntry()">
+    <label>Класс: <input type="text" id="classInput" required></label> &nbsp;
+    <label>ФИО: <input type="text" id="nameInput" required></label> &nbsp;
+    <label>Предмет: <input type="text" id="subjectInput" required></label> &nbsp;
+    <label>Оценка: <input type="number" id="gradeInput" min="1" max="5" required></label> &nbsp;
+    <button type="submit">Сохранить</button>
+    <button type="button" onclick="deleteEntry()">Удалить</button>
+  </form>
+</div>
+
+<div id="statistics" class="tab">
+  <h2>Статистика (табличная)</h2>
+  <div id="statsOutput"></div>
+</div>
+
+<div id="graph" class="tab">
+  <h2>Статистика (графики)</h2>
+  <div id="graphOutput"></div>
+</div>
+
+<div id="help" class="tab">
+  <h2>Помощь</h2>
+  <p><b>Загрузка оценок:</b> Загрузите файл с оценками (.csv, .txt, .xlsx). Таблица ниже покажет загруженные данные.</p>
+  <p><b>Редактирование журнала:</b> Добавляйте новые записи или редактируйте существующие. Для редактирования выберите запись в таблице, измените поля и нажмите "Сохранить". Для удаления используйте кнопку "Удалить".</p>
+  <p><b>Статистика (таблица и графики):</b> Просматривайте статистические данные по классам и предметам. Таблица и графики показывают средние, медианы, распределения оценок.</p>
+  <p><b>О программе:</b> Информация о разработчике.</p>
+</div>
+
+<div id="about" class="tab">
+  <div class="about-section fade">
+    <h2 style="text-align:center; margin-bottom: 18px;">О программе</h2>
+    <div style="
+      font-family: 'Lobster', cursive;
+      font-size: 1.3em;
+      color: #392c69;
+      letter-spacing: 0.05px;
+      text-align: center;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;">
+      Разработчик: Какшаров Кирилл Сергеевич
+    </div>
+    <div class="contact-info" style="
+      text-align:center;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 1.10em;
+      margin-bottom: 4px;
+      margin-top: 0px;">
+      Группа: <b>ББ-309</b>
+    </div>
+    <div class="contact-info" style="text-align:center;">
+      E-mail: kirillkaksharov19@gmail.com
+    </div>
+    <img id="photo" src="https://i.ibb.co/NgmNR4sn/542dfd6b879d676a823e611028e40984.jpg" alt="Фото разработчика">
+    <div style="text-align:center; font-size:1.05em; color:#8878bb; margin-top:12px;">
+      Спасибо за использование журнала оценок!<br>
+      По всем вопросам пишите на E-mail.
+    </div>
+  </div>
+</div>
+
+<script>
+let records = [];
+let editIndex = null;
+
+function showTab(tabId) {
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (tabId === 'load') {
+    renderLoadedTable();
+  } else if (tabId === 'edit') {
+    renderStudentList();
+  } else if (tabId === 'statistics') {
+    renderStatistics();
+  } else if (tabId === 'graph') {
+    renderGraphs();
+  }
+}
+
+// File load functions
+function loadFile() {
+  const fileInput = document.getElementById('fileInput');
+  const file = fileInput.files[0];
+  if (!file) { alert('Выберите файл'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    let text = e.target.result;
+    // поддержка файлов с ; как разделителем
+    parseCSV(text);
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+// CSV parsing (разделитель — ; )
+function parseCSV(data) {
+  const lines = data.trim().split('\n');
+  let parsed = [];
+  for (let i = 0; i < lines.length; i++) {
+    const cols = lines[i].split(';');
+    if (cols.length >= 4) {
+      parsed.push({class: cols[0].trim(), name: cols[1].trim(), subject: cols[2].trim(), grade: Number(cols[3].trim())});
+    }
+  }
+  records = parsed;
+  renderLoadedTable();
+}
+
+// Render loaded csv table
+function renderLoadedTable() {
+  const table = document.getElementById('loadedTable');
+  if (records.length === 0) {
+    table.innerHTML = '<tr><td>Данные не загружены</td></tr>';
+    return;
+  }
+  let html = '<thead><tr><th>Класс</th><th>ФИО</th><th>Предмет</th><th>Оценка</th></tr></thead><tbody>';
+  for (const rec of records) {
+    html += `<tr><td>${rec.class}</td><td>${rec.name}</td><td>${rec.subject}</td><td>${rec.grade}</td></tr>`;
+  }
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+// CSV
+function loadCSVFile() {
+  const file = document.getElementById('csvInput').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) { parseCSV(e.target.result); };
+  reader.readAsText(file, 'UTF-8');
+}
+
+// TXT
+function loadTXTFile() {
+  const file = document.getElementById('txtInput').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) { parseCSV(e.target.result); };
+  reader.readAsText(file, 'UTF-8');
+}
+
+// XLSX
+function loadXLSXFile() {
+  const file = document.getElementById('xlsxInput').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, {type:'array'});
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    // Преобразуем sheet в массив строк (разделитель ; если надо)
+    const rows = XLSX.utils.sheet_to_json(firstSheet, {header:1, defval: ""});
+    if (!rows || rows.length < 2) {
+      alert("Нет данных на первом листе файла!");
+      return;
+    }
+    let parsed = [];
+    for (let i = 1; i < rows.length; i++) { // начинаем с 1 — пропускаем заголовок
+      let r = rows[i];
+      if (r.length >= 4) {
+        parsed.push({
+          class: (r[0]||"").toString().trim(),
+          name: (r[1]||"").toString().trim(),
+          subject: (r[2]||"").toString().trim(),
+          grade: Number((r[3]||"").toString().trim())
+        });
+      }
+    }
+    records = parsed;
+    renderLoadedTable();
+  };
+  reader.readAsArrayBuffer(file);
+}
+// Render student list in edit tab
+function renderStudentList() {
+  const tbody = document.querySelector('#studentList tbody');
+  if (records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">Журнал пуст</td></tr>';
+    return;
+  }
+  let html = '';
+  records.forEach((rec, idx) => {
+    html += `<tr data-index="${idx}" onclick="selectEntry(${idx})"><td>${rec.class}</td><td>${rec.name}</td><td>${rec.subject}</td><td>${rec.grade}</td></tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+// Select entry for edit
+function selectEntry(idx) {
+  editIndex = idx;
+  const rec = records[idx];
+  document.getElementById('classInput').value = rec.class;
+  document.getElementById('nameInput').value = rec.name;
+  document.getElementById('subjectInput').value = rec.subject;
+  document.getElementById('gradeInput').value = rec.grade;
+  document.querySelectorAll('#studentList tr').forEach(r => r.classList.remove('selected'));
+  document.querySelector(`#studentList tr[data-index="${idx}"]`).classList.add('selected');
+}
+
+// Save or add entry
+function saveEntry() {
+  const c = document.getElementById('classInput').value.trim();
+  const n = document.getElementById('nameInput').value.trim();
+  const s = document.getElementById('subjectInput').value.trim();
+  const g = Number(document.getElementById('gradeInput').value);
+
+  if (!c || !n || !s || !g) {
+    alert('Заполните все поля');
+    return false;
+  }
+  const entry = {class: c, name: n, subject: s, grade: g};
+  if (editIndex !== null) {
+    records[editIndex] = entry;
+  } else {
+    records.push(entry);
+  }
+  editIndex = null;
+  clearForm();
+  renderStudentList();
+  return false;
+}
+
+function clearForm() {
+  document.getElementById('classInput').value = '';
+  document.getElementById('nameInput').value = '';
+  document.getElementById('subjectInput').value = '';
+  document.getElementById('gradeInput').value = '';
+  document.querySelectorAll('#studentList tr').forEach(r => r.classList.remove('selected'));
+}
+
+// Delete selected entry
+function deleteEntry() {
+  if (editIndex !== null) {
+    records.splice(editIndex, 1);
+    editIndex = null;
+    clearForm();
+    renderStudentList();
+  } else {
+    alert('Выберите запись для удаления');
+  }
+}
+
+function average(arr) {
+  if (arr.length === 0) return 0;
+  return arr.reduce((a, b) => a + b, 0) / arr.length;
+}
+function median(arr) {
+  if (arr.length === 0) return 0;
+  let sorted = [...arr].sort((a,b) => a-b);
+  let mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 0) {
+    return (sorted[mid-1] + sorted[mid]) / 2;
+  } else {
+    return sorted[mid];
+  }
+}
+function calculatePercentages(counts, total) {
+  let percents = {};
+  for(let grade in counts) {
+    percents[grade] = total === 0 ? 0 : ((counts[grade] / total) * 100).toFixed(1);
+  }
+  return percents;
+}
+function buildStatsTable(groupedData, title) {
+  let html = `<h3>${title}</h3>`;
+  html += '<table><thead><tr><th>Оценка</th><th>Количество</th><th>Процент, %</th></tr></thead><tbody>';
+  const grades = [1,2,3,4,5];
+  let total = 0;
+  let counts = {1:0,2:0,3:0,4:0,5:0};
+  for (let rec of groupedData) {
+    counts[rec.grade] = (counts[rec.grade] || 0) + 1;
+    total++;
+  }
+  const percents = calculatePercentages(counts, total);
+  for (let g of grades) {
+    html += `<tr><td>${g}</td><td>${counts[g] || 0}</td><td>${percents[g] || 0}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  const scores = groupedData.map(r => r.grade);
+  const avg = average(scores).toFixed(2);
+  const med = median(scores).toFixed(2);
+  html += `<p>Средняя оценка: ${avg}, Медиана: ${med}, Всего: ${total}</p>`;
+  return html;
+}
+function renderStatistics() {
+  const container = document.getElementById('statsOutput');
+  if (records.length === 0) {
+    container.innerHTML = '<p>Нет данных для статистики.</p>';
+    return;
+  }
+  let statsByClassSubject = {};
+  for (const rec of records) {
+    const key = rec.class + '|' + rec.subject;
+    if (!statsByClassSubject[key]) statsByClassSubject[key] = [];
+    statsByClassSubject[key].push(rec);
+  }
+  let html = '';
+  for (const key in statsByClassSubject) {
+    const [cls, subj] = key.split('|');
+    html += buildStatsTable(statsByClassSubject[key], `Класс ${cls}, Предмет: ${subj}`);
+  }
+  let statsBySubject = {};
+  for (const rec of records) {
+    if (!statsBySubject[rec.subject]) statsBySubject[rec.subject] = [];
+    statsBySubject[rec.subject].push(rec);
+  }
+  for (const subj in statsBySubject) {
+    html += buildStatsTable(statsBySubject[subj], `Все классы, Предмет: ${subj}`);
+  }
+  container.innerHTML = html;
+}
+
+function renderGraphs() {
+  const container = document.getElementById('graphOutput');
+  if (records.length === 0) {
+    container.innerHTML = '<p>Нет данных для графиков.</p>';
+    return;
+  }
+  container.innerHTML = '';
+  let statsByClassSubject = {};
+  for (const rec of records) {
+    const key = rec.class + '|' + rec.subject;
+    if (!statsByClassSubject[key]) statsByClassSubject[key] = [];
+    statsByClassSubject[key].push(rec);
+  }
+  for (const key in statsByClassSubject) {
+    const [cls, subj] = key.split('|');
+    renderGraphForGroup(container, statsByClassSubject[key], `Класс ${cls}, Предмет: ${subj}`);
+  }
+  let statsBySubject = {};
+  for (const rec of records) {
+    if (!statsBySubject[rec.subject]) statsBySubject[rec.subject] = [];
+    statsBySubject[rec.subject].push(rec);
+  }
+  for (const subj in statsBySubject) {
+    renderGraphForGroup(container, statsBySubject[subj], `Все классы, Предмет: ${subj}`);
+  }
+}
+function renderGraphForGroup(container, group, title) {
+  const div = document.createElement('div');
+  div.innerHTML = `<h3>${title}</h3>`;
+  const grades = [1,2,3,4,5];
+  let counts = {1:0,2:0,3:0,4:0,5:0};
+  let total = group.length;
+  for (let rec of group) {
+    counts[rec.grade] = (counts[rec.grade] || 0) + 1;
+  }
+
+  for (let g of grades) {
+    let percent = total === 0 ? 0 : (counts[g]/total)*100;
+    if (percent === 0) {
+      // ничего не показываем
+      continue;
+    }
+    const parent = document.createElement('div');
+    parent.style.display = "flex";
+    parent.style.alignItems = "center";
+    parent.style.marginBottom = "4px";
+
+    const bar = document.createElement('div');
+    bar.className = 'graph-bar';
+    bar.style.width = percent + '%';
+
+    let labelText = `${g}: ${counts[g]}`;
+    if (percent >= 90) {
+      // Показываем процент только внутри полосы
+      bar.textContent = `${g}: ${counts[g]} (${percent.toFixed(1)}%)`;
+      parent.appendChild(bar);
+    } else if (percent < 10) {
+      // На полосе только балл и кол-во, процент справа
+      bar.textContent = `${g}: ${counts[g]}`;
+      parent.appendChild(bar);
+
+      const pct = document.createElement('span');
+      pct.textContent = ` (${percent.toFixed(1)}%)`;
+      pct.style.marginLeft = "9px";
+      pct.style.fontSize = "0.98em";
+      pct.style.color = "#6970c2";
+      pct.style.fontWeight = "500";
+      parent.appendChild(pct);
+    } else {
+      // На полосе и процент (но этой логики вы не просили, можно расширить при необходимости!)
+      bar.textContent = `${g}: ${counts[g]} (${percent.toFixed(1)}%)`;
+      parent.appendChild(bar);
+    }
+    div.appendChild(parent);
+  }
+  container.appendChild(div);
+}
+
+
+// Initial tab
+showTab('load');
+</script>
+
+</body>
+</html>
